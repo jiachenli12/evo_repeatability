@@ -1,5 +1,5 @@
 # Evolutionary repeatability
-This repo contains python code and intermediate data used in the paper: Repeatability of gene expression evolution in experimental environmental adaptation?
+This repo contains python code and intermediate data used in the paper: Repeatability of gene expression evolution in experimental environmental adaptation
 
 
 
