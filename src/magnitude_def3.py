@@ -1,3 +1,11 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import itertools
+from itertools import combinations
+from itertools import product
+import seaborn as sns
+
 def compute_evolution_ratio(log2fc: pd.DataFrame, 
                             logFC_cutoff: float,
                             tolerance: float) -> tuple: #in this case 0.5
