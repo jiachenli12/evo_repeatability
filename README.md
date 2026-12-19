@@ -30,3 +30,5 @@ This directory contains custom code to examine the three definitions of gene exp
    
 #### Dependency: Python3
 
+
+To reproduce a figure, open its notebook from the `fig_reproduction` folder and run all cells. Requires pandas 2.1 or newer.
