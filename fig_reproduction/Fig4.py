@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
-
 
 import pandas as pd
 import numpy as np
@@ -11,34 +7,21 @@ import seaborn as sns
 import re
 import gff3_parser
 from scipy.stats import ttest_ind, ranksums, mannwhitneyu, fisher_exact
-
-
-# In[2]:
-
+from functools import reduce
 
 def assign_direction_general(logfc, df):
     return df.applymap(lambda x: 1 if x > logfc else (-1 if x < -logfc else 0))
 
 
-# In[3]:
-
-
 tf_data = pd.read_csv('/evo_repeatability/fig_reproduction/Fig4_data/ecoli_TF_data.csv')
-
-
-# In[4]:
 
 
 lenski_deseq2_results = pd.read_csv('/evo_repeatability/fig_reproduction/Fig4_data/lenski_deseq2_results.csv')
 
 
-# In[5]:
-
 
 confident_tf = (tf_data[tf_data['20)confidenceLevel'] !='?']).reset_index(drop=True)
 
-
-# In[6]:
 
 
 def expand_genes(token: str):
@@ -83,64 +66,31 @@ gene_tf_count = (
       .reset_index(name='num_tfs')
 )
 
-
-# In[7]:
-
-
 exploded_df
-
-
-# In[8]:
-
 
 gff = gff3_parser.parse_gff3('/evo_repeatability/fig_reproduction/Fig4_data/ecoli_b_rel1206_anno.gff',
                                    verbose = False,parse_attributes=True)
 
 
-# In[9]:
-
 
 gff['End'] = pd.to_numeric(gff['End'])
 gff['Start'] = pd.to_numeric(gff['Start'])
 gff['Length'] = gff['End'] - gff['Start'] + 1
-
-
-# In[10]:
-
-
 gff['Type'].unique()
-
-
-# In[11]:
 
 
 gff_filtered = gff[gff['Type']=='gene']
 
 
-# In[12]:
-
-
 gene_tf_map = pd.merge(gene_tf_count,gff_filtered,left_on='gene',right_on='Name',how='inner')
-
-
-# In[13]:
 
 
 gene_tf_map_non = pd.merge(gene_tf_count,gff_filtered,left_on='gene',right_on='Name',how='right')
 
 
-# In[14]:
-
 
 gene_tf_map_non['num_tfs'] = gene_tf_map_non['num_tfs'].fillna(0)
 
-
-# In[15]:
-
-
-import pandas as pd
-import numpy as np
-from functools import reduce
 
 lenski_deseq2_results_rna = (
     lenski_deseq2_results
@@ -177,19 +127,10 @@ combined_direction_df = reduce(
 )
 
 
-# In[16]:
-
-
 merged_df = pd.merge(combined_direction_df,gene_tf_map_non,left_on = 'target_id',right_on = 'old_locus_tag',how='inner')
 
 
-# In[17]:
-
-
 merged_df = merged_df.iloc[:, list(range(1, 14)) + [16]]
-
-
-# In[18]:
 
 
 ara_cols = [c for c in merged_df.columns if c.startswith('Ara')]
@@ -198,13 +139,8 @@ merged_df['num_times_being_DEG'] = merged_df[ara_cols].abs().eq(1).sum(axis=1)
 merged_df = merged_df[merged_df['num_times_being_DEG'] != 0]
 
 
-# In[19]:
-
 
 merged_df_copy = merged_df.copy()
-
-
-# In[20]:
 
 
 ara = merged_df[ara_cols]
@@ -219,14 +155,10 @@ merged_df_copy['num_reps_same_dir'] = np.where(
 dir_filtered = merged_df_copy.loc[merged_df_copy['num_reps_same_dir'] > 0].copy()
 
 
-# In[21]:
-
 
 import statsmodels.api as sm
 from scipy.stats import spearmanr, pearsonr
 
-
-# In[22]:
 
 
 plt.figure(figsize=(12, 6))
